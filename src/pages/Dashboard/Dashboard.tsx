@@ -19,6 +19,9 @@ function useRelays() {
   const [relays, setRelays] = useState<Relay[]>([
     { id: "1", name: "Luz da Sala", state: "off" },
     { id: "2", name: "Luz da Cozinha", state: "off" },
+    { id: "3", name: "Luz do Quarto", state: "off" },
+    { id: "4", name: "Luz da Garagem", state: "off" },
+    { id: "5", name: "Luz do Corredor", state: "off" }, 
   ]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

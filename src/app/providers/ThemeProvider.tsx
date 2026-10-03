@@ -1,5 +1,5 @@
 import { ThemeProvider as StyledThemeProvider } from "styled-components";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { theme } from "../../styles/theme";
 
