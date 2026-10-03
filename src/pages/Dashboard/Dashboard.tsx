@@ -1,5 +1,5 @@
+import { useCallback, useEffect, useState } from "react";
 import { DeviceCard } from "../../components/DeviceCard/DeviceCard";
-import { useRelay } from "../../hooks/useRelay";
 
 import {
   Container,
@@ -9,17 +9,60 @@ import {
   DeviceGrid,
 } from "./styles";
 
-export function Dashboard() {
-  const sala = useRelay("relay-001");
-  const cozinha = useRelay("relay-002");
-  const quarto = useRelay("relay-003");
+type Relay = {
+  id: string | number;
+  name: string;
+  state: "on" | "off";
+};
 
-  async function handleStateChange(
-    relayHook: typeof sala,
+function useRelays() {
+  const [relays, setRelays] = useState<Relay[]>([
+    { id: "1", name: "Luz da Sala", state: "off" },
+    { id: "2", name: "Luz da Cozinha", state: "off" },
+  ]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+
+    const timeout = window.setTimeout(() => {
+      setError(null);
+      setLoading(false);
+    }, 200);
+
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  const setState = useCallback((id: string, state: "on" | "off") => {
+    setRelays((currentRelays) =>
+      currentRelays.map((relay) =>
+        String(relay.id) === id ? { ...relay, state } : relay
+      )
+    );
+  }, []);
+
+  return {
+    relays,
+    loading,
+    error,
+    setState,
+  };
+}
+
+export function Dashboard() {
+  const {
+    relays,
+    loading,
+    error,
+    setState,
+  } = useRelays();
+
+  function handleStateChange(
     id: string,
     state: boolean
   ) {
-    await relayHook.setState(state ? "on" : "off");
+    setState(id, state ? "on" : "off");
   }
 
   return (
@@ -32,48 +75,31 @@ export function Dashboard() {
         </Subtitle>
       </Header>
 
+      {loading && (
+        <p>Carregando dispositivos...</p>
+      )}
+
+      {error && (
+        <p>{error}</p>
+      )}
+
       <DeviceGrid>
-        {sala.relay && (
-          <DeviceCard
-            id={sala.relay.id}
-            name={sala.relay.name}
-            icon="💡"
-            state={sala.relay.state === "on"}
-            online={true}
-            loading={sala.loading}
-            onStateChange={(id, state) =>
-              handleStateChange(sala, id, state)
-            }
-          />
-        )}
+        {relays.map((relay: { id: any; name: string; state: string; }) => {
+          const relayId = String(relay.id);
 
-        {cozinha.relay && (
-          <DeviceCard
-            id={cozinha.relay.id}
-            name={cozinha.relay.name}
-            icon="💡"
-            state={cozinha.relay.state === "on"}
-            online={true}
-            loading={cozinha.loading}
-            onStateChange={(id, state) =>
-              handleStateChange(cozinha, id, state)
-            }
-          />
-        )}
-
-        {quarto.relay && (
-          <DeviceCard
-            id={quarto.relay.id}
-            name={quarto.relay.name}
-            icon="💡"
-            state={quarto.relay.state === "on"}
-            online={true}
-            loading={quarto.loading}
-            onStateChange={(id, state) =>
-              handleStateChange(quarto, id, state)
-            }
-          />
-        )}
+          return (
+            <DeviceCard
+              key={relayId}
+              id={relayId}
+              name={relay.name}
+              icon="💡"
+              state={relay.state === "on"}
+              online={true}
+              loading={loading}
+              onStateChange={handleStateChange}
+            />
+          );
+        })}
       </DeviceGrid>
     </Container>
   );

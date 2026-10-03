@@ -3,45 +3,55 @@ import { useCallback, useEffect, useState } from "react";
 import type { Relay, RelayState } from "../types/relay";
 import { relayService } from "../services/devices/relayService";
 
-export function useRelay(id: string) {
-  const [relay, setRelay] = useState<Relay | null>(null);
+export function useRelays() {
+  const [relays, setRelays] = useState<Relay[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadRelay = useCallback(async () => {
+  const loadRelays = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const result = await relayService.getById(id);
+      const result = await relayService.getAll();
 
-      if (!result) {
-        throw new Error("Relé não encontrado.");
-      }
-
-      setRelay(result);
+      setRelays(result);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Erro ao carregar o relé."
+          : "Erro ao carregar os relés."
       );
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, []);
 
   const setState = useCallback(
-    async (state: RelayState) => {
+    async (id: string, state: RelayState) => {
       try {
         setError(null);
+
+        console.log(
+          `[RELAY] Comando enviado: ${id} → ${state}`
+        );
 
         const updatedRelay = await relayService.setState(
           id,
           state
         );
 
-        setRelay(updatedRelay);
+        console.log(
+          `[RELAY] Estado confirmado: ${updatedRelay.id} → ${updatedRelay.state}`
+        );
+
+        setRelays((currentRelays) =>
+          currentRelays.map((relay) =>
+            relay.id === updatedRelay.id
+              ? updatedRelay
+              : relay
+          )
+        );
       } catch (err) {
         setError(
           err instanceof Error
@@ -50,18 +60,18 @@ export function useRelay(id: string) {
         );
       }
     },
-    [id]
+    []
   );
 
   useEffect(() => {
-    loadRelay();
-  }, [loadRelay]);
+    loadRelays();
+  }, [loadRelays]);
 
   return {
-    relay,
+    relays,
     loading,
     error,
     setState,
-    reload: loadRelay,
+    reload: loadRelays,
   };
 }
