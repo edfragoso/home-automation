@@ -19,6 +19,18 @@ const relays: Relay[] = [
     name: "Luz do Quarto",
     state: "off",
   },
+  {
+    id: "relay-004",
+    deviceId: "device-004",
+    name: "Luz da Garagem",
+    state: "off",
+  },
+  {
+    id: "relay-005",
+    deviceId: "device-005",
+    name: "Luz do Corredor",
+    state: "off",
+  },
 ];
 
 function delay(ms: number) {
@@ -28,6 +40,7 @@ function delay(ms: number) {
 export const relayService = {
   async getAll(): Promise<Relay[]> {
     await delay(300);
+
     return [...relays];
   },
 
