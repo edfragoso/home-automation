@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Card,
   Header,
@@ -15,8 +14,9 @@ interface DeviceCardProps {
   id: string;
   name: string;
   icon: string;
-  initialState?: boolean;
-  online?: boolean;
+  state: boolean;
+  online: boolean;
+  loading?: boolean;
   onStateChange?: (id: string, state: boolean) => void;
 }
 
@@ -24,18 +24,13 @@ export function DeviceCard({
   id,
   name,
   icon,
-  initialState = false,
-  online = true,
+  state,
+  online,
+  loading = false,
   onStateChange,
 }: DeviceCardProps) {
-  const [state, setState] = useState(initialState);
-
   function handleToggle() {
-    const newState = !state;
-
-    setState(newState);
-
-    onStateChange?.(id, newState);
+    onStateChange?.(id, !state);
   }
 
   return (
@@ -49,6 +44,7 @@ export function DeviceCard({
 
             <OnlineStatus>
               <StatusDot $online={online} />
+
               {online ? "Online" : "Offline"}
             </OnlineStatus>
           </div>
@@ -62,9 +58,13 @@ export function DeviceCard({
       <ActionButton
         $isOn={state}
         onClick={handleToggle}
-        disabled={!online}
+        disabled={!online || loading}
       >
-        {state ? "Desligar" : "Ligar"}
+        {loading
+          ? "Aguarde..."
+          : state
+            ? "Desligar"
+            : "Ligar"}
       </ActionButton>
     </Card>
   );

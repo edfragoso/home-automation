@@ -2,11 +2,21 @@ import { ThemeProvider } from "./providers/ThemeProvider";
 import { GlobalStyles } from "../styles/GlobalStyles";
 
 import { DeviceCard } from "../components/DeviceCard/DeviceCard";
+import { useRelay } from "../hooks/useRelay";
 
 export function App() {
-  function handleStateChange(id: string, state: boolean) {
-    console.log("Dispositivo:", id);
-    console.log("Novo estado:", state ? "ON" : "OFF");
+  const {
+    relay,
+    loading,
+    error,
+    setState,
+  } = useRelay("relay-001");
+
+  async function handleStateChange(
+    _id: string,
+    state: boolean
+  ) {
+    await setState(state ? "on" : "off");
   }
 
   return (
@@ -22,20 +32,34 @@ export function App() {
       >
         <h1>Home Automation</h1>
 
+        {error && (
+          <p
+            style={{
+              marginTop: "16px",
+              color: "red",
+            }}
+          >
+            {error}
+          </p>
+        )}
+
         <div
           style={{
             marginTop: "24px",
             maxWidth: "350px",
           }}
         >
-          <DeviceCard
-            id="relay-001"
-            name="Luz da Sala"
-            icon="💡"
-            initialState={false}
-            online={true}
-            onStateChange={handleStateChange}
-          />
+          {relay && (
+            <DeviceCard
+              id={relay.id}
+              name={relay.name}
+              icon="💡"
+              state={relay.state === "on"}
+              online={true}
+              loading={loading}
+              onStateChange={handleStateChange}
+            />
+          )}
         </div>
       </main>
     </ThemeProvider>
