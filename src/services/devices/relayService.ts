@@ -1,10 +1,22 @@
-import type { Relay } from "../../types/relay";
+import { type Relay, type RelayState } from "../../types/relay";
 
-let relays: Relay[] = [
+const relays: Relay[] = [
   {
     id: "relay-001",
     deviceId: "device-001",
     name: "Luz da Sala",
+    state: "off",
+  },
+  {
+    id: "relay-002",
+    deviceId: "device-002",
+    name: "Luz da Cozinha",
+    state: "off",
+  },
+  {
+    id: "relay-003",
+    deviceId: "device-003",
+    name: "Luz do Quarto",
     state: "off",
   },
 ];
@@ -16,7 +28,6 @@ function delay(ms: number) {
 export const relayService = {
   async getAll(): Promise<Relay[]> {
     await delay(300);
-
     return [...relays];
   },
 
@@ -28,7 +39,7 @@ export const relayService = {
 
   async setState(
     id: string,
-    state: "on" | "off"
+    state: RelayState
   ): Promise<Relay> {
     await delay(300);
 
